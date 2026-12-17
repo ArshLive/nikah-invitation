@@ -66,7 +66,7 @@ export default function App() {
   // Sync theme on document root and sync document title
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', config.theme);
-    document.title = `Nikah & Wedding Invitation — ${config.groomName} & ${config.brideName}`;
+    document.title = `${config.groomName} Weds ${config.brideName}`;
   }, [config.theme, config.groomName, config.brideName]);
 
   // Sync custom audio URL & start offset when changed in Admin, and listen to player state

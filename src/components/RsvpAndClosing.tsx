@@ -258,7 +258,7 @@ export function RsvpAndClosing({ config, onSubmitRsvp }: RsvpAndClosingProps) {
                     rows={3}
                     value={wishes}
                     onChange={(e) => setWishes(e.target.value)}
-                    placeholder="Share a warm blessing or prayer for Shadab & Amina..."
+                    placeholder={`Share a warm blessing or prayer for ${config.groomName} & ${config.brideName}...`}
                     className="w-full px-4 py-3 rounded-lg border text-sm leading-relaxed focus:outline-none focus:ring-2"
                     style={{
                       backgroundColor: 'var(--bg-canvas)',

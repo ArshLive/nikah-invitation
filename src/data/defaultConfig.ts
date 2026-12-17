@@ -9,9 +9,9 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   bismillahTranslation: 'In the Name of Allah, the Most Gracious, the Most Merciful',
   coverTagline: 'Cordially invite you to celebrate the sacred bond of their Nikah',
   togetherHeader: 'Together with their families',
-  groomName: 'Shadab Khan',
+  groomName: 'Shadab',
   groomParents: 'Son of Mr. Tariq Khan & Mrs. Farhana Begum',
-  brideName: 'Amina Siddiqui',
+  brideName: 'Muskaan',
   brideParents: 'Daughter of Mr. Imran Siddiqui & Mrs. Ayesha Siddiqui',
   openingDua:
     '“And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquility with them, and He has put love and mercy between your hearts.” — Surah Ar-Rum (30:21)',
@@ -95,7 +95,7 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   closingTitle: 'JazakAllahu Khayran',
   closingBlessing:
     'Your presence, warm wishes, and sincere duas are the greatest gifts we could ask for as we begin this new chapter together. May Allah bless your homes with peace, joy, and barakah.',
-  closingFamilySignoff: 'With warmest regards, The Khan & Siddiqui Families',
+  closingFamilySignoff: 'With warmest regards, The Families of Shadab & Muskaan',
 };
 
 export const STORAGE_KEYS = {

@@ -8,150 +8,205 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDrawingRef = useRef(false);
+  const hasScratchedRef = useRef(false);
+  const isRevealedRef = useRef(false);
   const strokeCountRef = useRef(0);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
   const [isRevealed, setIsRevealed] = useState(false);
-  const [scratchProgress, setScratchProgress] = useState(0);
+
+  useEffect(() => {
+    isRevealedRef.current = isRevealed;
+  }, [isRevealed]);
 
   const drawFoilLayer = useCallback(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const rect = container.getBoundingClientRect();
-    const width = Math.max(280, Math.round(rect.width));
-    const height = Math.max(220, Math.round(rect.height));
+    const logicalW = Math.max(260, Math.round(container.clientWidth));
+    const logicalH = Math.max(280, Math.round(container.clientHeight));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = Math.round(logicalW * dpr);
+    canvas.height = Math.round(logicalH * dpr);
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, logicalW, logicalH);
 
     // Rich emerald-and-gold brushed foil gradient
-    const grad = ctx.createLinearGradient(0, 0, width, height);
+    const grad = ctx.createLinearGradient(0, 0, logicalW, logicalH);
     grad.addColorStop(0, '#0f4f39');
     grad.addColorStop(0.45, '#19664b');
     grad.addColorStop(0.75, '#0c3e2d');
     grad.addColorStop(1, '#145840');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, logicalW, logicalH);
 
     // Subtle gold diagonal filigree sheen lines
     ctx.strokeStyle = 'rgba(217, 182, 113, 0.14)';
     ctx.lineWidth = 1;
-    for (let i = -height; i < width + height; i += 16) {
+    for (let i = -logicalH; i < logicalW + logicalH; i += 16) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
-      ctx.lineTo(i + height * 0.6, height);
+      ctx.lineTo(i + logicalH * 0.6, logicalH);
       ctx.stroke();
     }
 
-    // Ornamental antique gold arch outline etched on foil
-    ctx.strokeStyle = 'rgba(217, 182, 113, 0.65)';
+    // Ornamental antique gold arch outline matched symmetrically to container arch
+    const outerArchR = Math.min(180, logicalW / 2);
+    const inset = 14;
+    const innerArchR = Math.max(24, outerArchR - inset);
+    ctx.strokeStyle = 'rgba(217, 182, 113, 0.68)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    const inset = 16;
-    ctx.roundRect(inset, inset, width - inset * 2, height - inset * 2, [140, 140, 12, 12]);
+    ctx.roundRect(inset, inset, logicalW - inset * 2, logicalH - inset * 2, [
+      innerArchR,
+      innerArchR,
+      12,
+      12,
+    ]);
     ctx.stroke();
 
     // Prompt copy etched in warm gold onto emerald foil
     ctx.fillStyle = '#ebd094';
     ctx.textAlign = 'center';
-    ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText('Save the Date', width / 2, height / 2 - 8);
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 25px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Save the Date', logicalW / 2, logicalH / 2 - 10);
 
     ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = 'rgba(245, 229, 190, 0.88)';
-    ctx.fillText('Scratch gently with finger or cursor', width / 2, height / 2 + 20);
+    ctx.fillStyle = 'rgba(245, 229, 190, 0.9)';
+    ctx.fillText('Scratch gently with finger or cursor', logicalW / 2, logicalH / 2 + 18);
+    ctx.restore();
   }, []);
 
   useEffect(() => {
-    if (!isRevealed) {
-      drawFoilLayer();
+    drawFoilLayer();
+
+    const container = containerRef.current;
+    let observer: ResizeObserver | null = null;
+    if (container && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        if (!hasScratchedRef.current && !isRevealedRef.current) {
+          drawFoilLayer();
+        }
+      });
+      observer.observe(container);
     }
-    const handleResize = () => {
-      if (!isRevealed && scratchProgress === 0) {
-        drawFoilLayer();
-      }
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled && !hasScratchedRef.current && !isRevealedRef.current) {
+          drawFoilLayer();
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [drawFoilLayer, isRevealed, scratchProgress]);
+  }, [drawFoilLayer]);
 
   const measureScratchedArea = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    if (!canvas || isRevealedRef.current) return;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    const { width, height } = canvas;
-    const data = ctx.getImageData(0, 0, width, height).data;
-    let transparentPixels = 0;
-    const step = 16;
-    let totalSampled = 0;
+    try {
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let transparentPixels = 0;
+      let totalSampled = 0;
+      const step = 16;
 
-    for (let i = 3; i < data.length; i += 4 * step) {
-      totalSampled += 1;
-      if (data[i] < 128) {
-        transparentPixels += 1;
+      for (let i = 3; i < data.length; i += 4 * step) {
+        totalSampled += 1;
+        if (data[i] < 128) {
+          transparentPixels += 1;
+        }
       }
-    }
 
-    const ratio = totalSampled > 0 ? transparentPixels / totalSampled : 0;
-    setScratchProgress(Math.min(100, Math.round(ratio * 100)));
-    if (ratio >= 0.42) {
-      setIsRevealed(true);
+      const ratio = totalSampled > 0 ? transparentPixels / totalSampled : 0;
+      if (ratio >= 0.45) {
+        isRevealedRef.current = true;
+        setIsRevealed(true);
+      }
+    } catch {
+      // Ignore readback failures
     }
   }, []);
 
   const eraseAt = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-    if (!canvas || isRevealed) return;
-    const ctx = canvas.getContext('2d');
+    if (!canvas || isRevealedRef.current) return;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = ((clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    if (!rect.width || !rect.height) return;
 
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = (clientX - rect.left) * scaleX;
+    const y = (clientY - rect.top) * scaleY;
+
+    const brushRadius = 24 * ((scaleX + scaleY) * 0.5);
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 1)';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 44;
+    ctx.lineWidth = brushRadius * 2;
 
     if (lastPointRef.current) {
       ctx.beginPath();
       ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
       ctx.lineTo(x, y);
       ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
-      ctx.fill();
     }
 
+    ctx.beginPath();
+    ctx.arc(x, y, brushRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    hasScratchedRef.current = true;
     lastPointRef.current = { x, y };
     strokeCountRef.current += 1;
-    if (strokeCountRef.current % 8 === 0) {
+
+    if (strokeCountRef.current % 6 === 0) {
       measureScratchedArea();
     }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (isRevealed) return;
+    if (isRevealedRef.current) return;
+    e.preventDefault();
     isDrawingRef.current = true;
     lastPointRef.current = null;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
     eraseAt(e.clientX, e.clientY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current || isRevealed) return;
+    if (!isDrawingRef.current || isRevealedRef.current) return;
+    e.preventDefault();
     eraseAt(e.clientX, e.clientY);
   };
 
@@ -163,16 +218,18 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
   };
 
   const handleReset = () => {
-    setIsRevealed(false);
-    setScratchProgress(0);
+    isRevealedRef.current = false;
+    hasScratchedRef.current = false;
     strokeCountRef.current = 0;
+    lastPointRef.current = null;
+    setIsRevealed(false);
     window.requestAnimationFrame(() => drawFoilLayer());
   };
 
   return (
     <section
       id="save-the-date"
-      className="py-12 sm:py-16 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-8 pb-16 sm:pb-20"
       style={{ backgroundColor: 'var(--bg-surface)' }}
     >
       <div className="max-w-2xl mx-auto text-center">
@@ -193,7 +250,7 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
         <ScrollReveal variant="bloom" delayMs={100}>
           <div
             ref={containerRef}
-            className="relative mt-6 mx-auto w-full max-w-lg min-h-[270px] sm:min-h-[290px] overflow-hidden border flex items-center justify-center p-6 sm:p-8 select-none"
+            className="relative mt-6 mx-auto w-full max-w-lg min-h-[300px] sm:min-h-[320px] overflow-hidden border flex items-center justify-center pt-10 pb-6 px-6 sm:pt-12 sm:pb-8 sm:px-8 select-none"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-hairline)',
@@ -205,12 +262,12 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
             }}
           >
             {/* Revealed Content Underneath Foil */}
-            <div className="relative z-0 text-center px-4 py-4">
+            <div className="relative z-0 text-center px-3 py-2 max-w-full">
               <p className="text-xs uppercase tracking-widest font-medium mb-2" style={{ color: 'var(--accent-gold)' }}>
                 Nikah Mubarak
               </p>
               <h3
-                className={`font-display text-3xl sm:text-4xl leading-tight ${
+                className={`font-display text-2xl sm:text-4xl leading-tight text-balance ${
                   config.boldFields?.mainDateDisplay ? 'font-bold' : 'font-medium'
                 }`}
                 style={{ color: 'var(--text-primary)' }}
@@ -224,12 +281,14 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
                 {config.hijriDateDisplay}
               </p>
               <div
-                className="w-16 h-px mx-auto my-4"
+                className="w-16 h-px mx-auto my-3.5"
                 style={{ backgroundColor: 'var(--border-hairline)' }}
                 aria-hidden="true"
               />
               <p
-                className={`font-display text-xl ${config.boldFields?.mainVenueName ? 'font-bold' : 'font-medium'}`}
+                className={`font-display text-xl text-balance ${
+                  config.boldFields?.mainVenueName ? 'font-bold' : 'font-medium'
+                }`}
                 style={{ color: 'var(--text-primary)' }}
               >
                 {config.mainVenueName}
@@ -259,25 +318,38 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className={`absolute inset-0 z-10 w-full h-full cursor-crosshair transition-opacity duration-700 ${
+              onLostPointerCapture={handlePointerUp}
+              className={`absolute inset-0 z-10 w-full h-full block cursor-crosshair transition-opacity duration-700 ${
                 isRevealed ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
-              style={{ touchAction: 'none' }}
+              style={{
+                touchAction: 'none',
+                WebkitUserSelect: 'none',
+                userSelect: 'none',
+                borderTopLeftRadius: '180px',
+                borderTopRightRadius: '180px',
+                borderBottomLeftRadius: '16px',
+                borderBottomRightRadius: '16px',
+              }}
               aria-label="Scratch canvas to reveal wedding date and venue"
             />
           </div>
         </ScrollReveal>
 
         {/* Accessible Controls Below Card */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="relative z-20 mt-6 mb-2 flex flex-wrap items-center justify-center gap-3">
           {!isRevealed ? (
             <button
               type="button"
-              onClick={() => setIsRevealed(true)}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+              onClick={() => {
+                isRevealedRef.current = true;
+                setIsRevealed(true);
+              }}
+              className="min-h-[44px] px-6 py-2.5 rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shadow-sm cursor-pointer"
               style={{
                 backgroundColor: 'var(--accent-primary)',
                 color: 'var(--accent-primary-fg)',
+                touchAction: 'manipulation',
               }}
             >
               <Eye className="w-4 h-4" />
@@ -287,11 +359,12 @@ export function ScratchRevealCard({ config }: { config: WeddingConfig }) {
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-medium border inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 rounded-lg text-sm font-medium border inline-flex items-center gap-2 transition-colors whitespace-nowrap shadow-sm cursor-pointer"
               style={{
                 borderColor: 'var(--border-hairline)',
                 backgroundColor: 'var(--bg-card)',
                 color: 'var(--text-primary)',
+                touchAction: 'manipulation',
               }}
             >
               <RotateCcw className="w-4 h-4" />

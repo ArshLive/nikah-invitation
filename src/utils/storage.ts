@@ -16,9 +16,30 @@ export function mergeWeddingConfig(
       ? DEFAULT_WEDDING_CONFIG.heroImageUrl
       : parsed.heroImageUrl;
 
+  const resolvedGroomName =
+    !parsed.groomName || parsed.groomName === 'Shadab Khan'
+      ? DEFAULT_WEDDING_CONFIG.groomName
+      : parsed.groomName;
+
+  const resolvedBrideName =
+    !parsed.brideName ||
+    parsed.brideName === 'Amina Siddiqui' ||
+    parsed.brideName === 'Amina'
+      ? DEFAULT_WEDDING_CONFIG.brideName
+      : parsed.brideName;
+
+  const resolvedClosingFamilySignoff =
+    !parsed.closingFamilySignoff ||
+    parsed.closingFamilySignoff === 'With warmest regards, The Khan & Siddiqui Families'
+      ? DEFAULT_WEDDING_CONFIG.closingFamilySignoff
+      : parsed.closingFamilySignoff;
+
   return {
     ...DEFAULT_WEDDING_CONFIG,
     ...parsed,
+    groomName: resolvedGroomName,
+    brideName: resolvedBrideName,
+    closingFamilySignoff: resolvedClosingFamilySignoff,
     heroImageUrl: resolvedHeroImageUrl,
     audioStartSeconds:
       typeof parsed.audioStartSeconds === 'number' && !Number.isNaN(parsed.audioStartSeconds)
@@ -125,8 +146,16 @@ export function saveRsvpSubmissions(rsvps: RsvpSubmission[]): boolean {
   }
 }
 
+export function getCoupleInitials(
+  groomName: string,
+  brideName: string
+): { groomInitial: string; brideInitial: string } {
+  const groomInitial = groomName.trim().charAt(0).toUpperCase() || 'S';
+  const brideInitial = brideName.trim().charAt(0).toUpperCase() || 'M';
+  return { groomInitial, brideInitial };
+}
+
 export function getCoupleMonogram(groomName: string, brideName: string): string {
-  const g = groomName.trim().charAt(0).toUpperCase() || 'S';
-  const b = brideName.trim().charAt(0).toUpperCase() || 'A';
-  return `${g} & ${b}`;
+  const { groomInitial, brideInitial } = getCoupleInitials(groomName, brideName);
+  return `${groomInitial} & ${brideInitial}`;
 }
