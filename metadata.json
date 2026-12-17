@@ -1,0 +1,6 @@
+{
+  "name": "Nikah & Wedding Digital Invitation",
+  "description": "An elegant Islamic & Mughal-inspired digital Nikah and wedding invitation with interactive scratch-to-reveal date, events timeline, photo gallery, RSVP, and built-in customization editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
