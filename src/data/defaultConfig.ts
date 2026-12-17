@@ -1,5 +1,8 @@
 import { WeddingConfig } from '../types/wedding';
 
+// Optional: Paste a public raw JSON URL here so every visitor loads your hosted config by default.
+export const DEFAULT_REMOTE_CONFIG_URL = 'https://nikah-invitation-u77t.netlify.app/wedding-config.json';
+
 export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   theme: 'emerald-gold',
   bismillahArabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
@@ -18,11 +21,12 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   mainVenueName: 'Noor-e-Mahal Heritage Courtyard',
   mainVenueLocation: 'Royal Crescent Road, New Delhi',
   mainVenueMapUrl: 'https://maps.google.com/?q=New+Delhi+Heritage+Courtyard',
-  heroImageUrl: '/src/assets/images/hero_nikah_pavilion_1797494248073.jpg',
+  heroImageUrl: '/src/assets/images/hero_couple_portrait.png',
   audioUrl: 'https://youtu.be/h1Fxjmg_KL4?si=P4JbPL-As_A1NWYl',
   audioStartSeconds: 18,
   audioTitle: 'Nikah Background Song',
   rsvpEnabled: true,
+ remoteConfigUrl: 'https://nikah-invitation-u77t.netlify.app/wedding-config.json',
   boldFields: {},
   events: [
     {

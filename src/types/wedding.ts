@@ -52,6 +52,7 @@ export interface WeddingConfig {
   closingBlessing: string;
   closingFamilySignoff: string;
   rsvpEnabled: boolean;
+  remoteConfigUrl: string;
   boldFields?: Record<string, boolean>;
 }
 

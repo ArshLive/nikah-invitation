@@ -22,6 +22,7 @@ import {
 } from '../types/wedding';
 import { extractYouTubeStartSeconds } from '../utils/audioPlayer';
 import { compressImageFile } from '../utils/imageUpload';
+import { fetchRemoteWeddingConfig, mergeWeddingConfig } from '../utils/storage';
 
 function BoldToggleButton({
   active,
@@ -93,6 +94,8 @@ export function AdminDashboard({
   const [confirmReset, setConfirmReset] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState('');
+  const [remoteStatus, setRemoteStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+  const [isFetchingRemote, setIsFetchingRemote] = useState(false);
   const [rsvpFilter, setRsvpFilter] = useState('');
 
   if (!isOpen) return null;
@@ -286,7 +289,7 @@ export function AdminDashboard({
           setImportError('Invalid settings file: missing couple names.');
           return;
         }
-        onUpdateConfig({ ...DEFAULT_WEDDING_CONFIG, ...parsed });
+        onUpdateConfig(mergeWeddingConfig(parsed));
         setImportError('');
         notifySaved('Settings imported successfully');
       } catch {
@@ -303,12 +306,34 @@ export function AdminDashboard({
         setImportError('JSON must include groomName and brideName.');
         return;
       }
-      onUpdateConfig({ ...DEFAULT_WEDDING_CONFIG, ...parsed });
+      onUpdateConfig(mergeWeddingConfig(parsed));
       setImportError('');
       setImportText('');
       notifySaved('Settings imported successfully');
     } catch {
       setImportError('Invalid JSON format. Please check syntax.');
+    }
+  };
+
+  const handleFetchRemoteNow = async () => {
+    const targetUrl = config.remoteConfigUrl.trim();
+    if (!targetUrl) {
+      setRemoteStatus({ type: 'err', msg: 'Please enter a Remote Config JSON URL first.' });
+      return;
+    }
+
+    setIsFetchingRemote(true);
+    setRemoteStatus(null);
+    try {
+      const remoteData = await fetchRemoteWeddingConfig(targetUrl);
+      onUpdateConfig(remoteData);
+      setRemoteStatus({ type: 'ok', msg: 'Loaded latest configuration from remote URL.' });
+      notifySaved('Remote config applied');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to fetch remote JSON.';
+      setRemoteStatus({ type: 'err', msg: `Fetch failed (${message}). Keeping current settings.` });
+    } finally {
+      setIsFetchingRemote(false);
     }
   };
 
@@ -426,7 +451,7 @@ export function AdminDashboard({
               ['events', `Events (${config.events.length})`],
               ['moments', `Moments (${config.moments.length})`],
               ['rsvps', `RSVPs (${rsvps.length})`],
-              ['backup', 'Export / Reset'],
+              ['backup', 'Export / Remote'],
             ] as [AdminTab, string][]
           ).map(([id, label]) => {
             const active = activeTab === id;
@@ -906,7 +931,17 @@ export function AdminDashboard({
 
               {/* Hero Arch Image */}
               <div className="p-4 rounded-xl border space-y-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                <label className="block text-sm font-medium">Hero Arch Photo</label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-sm font-medium">Hero Arch Photo</label>
+                  <button
+                    type="button"
+                    onClick={() => patchConfig({ heroImageUrl: DEFAULT_WEDDING_CONFIG.heroImageUrl })}
+                    className="min-h-[34px] px-3 py-1 rounded-lg border text-xs font-medium cursor-pointer"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    Reset Default Photo
+                  </button>
+                </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <input
                     type="text"
@@ -1529,13 +1564,60 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* TAB 6: Export / Import / Reset */}
+          {/* TAB 6: Remote Config / Export / Import / Reset */}
           {activeTab === 'backup' && (
             <div className="space-y-5">
+              {/* Remote Config JSON URL */}
+              <div
+                className="p-4 rounded-xl border space-y-3"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'var(--bg-surface)',
+                }}
+              >
+                <h3 className="text-sm font-semibold">Remote Config JSON URL</h3>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  Host your exported JSON file online (e.g. GitHub Gist raw link, Netlify, or web server) and paste its URL here so every visitor automatically loads your latest wedding details, bold styles, audio, and RSVP toggle.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="url"
+                    value={config.remoteConfigUrl}
+                    onChange={(e) => {
+                      setRemoteStatus(null);
+                      patchConfig({ remoteConfigUrl: e.target.value });
+                    }}
+                    placeholder="https://example.com/nikah-invitation-settings.json"
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-lg border text-sm"
+                    style={inputStyle}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleFetchRemoteNow}
+                    disabled={isFetchingRemote}
+                    className="min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-50"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      color: 'var(--accent-primary-fg)',
+                    }}
+                  >
+                    <span>{isFetchingRemote ? 'Fetching...' : 'Test & Load Remote JSON'}</span>
+                  </button>
+                </div>
+                {remoteStatus && (
+                  <p
+                    className="text-xs font-medium"
+                    style={{ color: remoteStatus.type === 'ok' ? 'var(--accent-primary)' : '#dc2626' }}
+                  >
+                    {remoteStatus.msg}
+                  </p>
+                )}
+              </div>
+
               <div className="p-4 rounded-xl border space-y-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                <h3 className="text-sm font-semibold">Export Settings as JSON</h3>
+                <h3 className="text-sm font-semibold">Export JSON</h3>
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Download a backup of your couple details, events, gallery, and theme configuration.
+                  Your edits save to your browser immediately as you type. Download this JSON file after finishing edits to upload to your Remote Config URL or keep as a backup.
                 </p>
                 <button
                   type="button"
@@ -1547,7 +1629,7 @@ export function AdminDashboard({
                   }}
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download Settings JSON</span>
+                  <span>Export JSON</span>
                 </button>
               </div>
 

@@ -10,10 +10,11 @@ import { OpeningCover } from './components/OpeningCover';
 import { RsvpAndClosing } from './components/RsvpAndClosing';
 import { ScratchRevealCard } from './components/ScratchRevealCard';
 import { TopBar } from './components/TopBar';
-import { STORAGE_KEYS } from './data/defaultConfig';
+import { DEFAULT_REMOTE_CONFIG_URL, STORAGE_KEYS } from './data/defaultConfig';
 import { RsvpSubmission, WeddingConfig } from './types/wedding';
 import { weddingAudio } from './utils/audioPlayer';
 import {
+  fetchRemoteWeddingConfig,
   loadRsvpSubmissions,
   loadWeddingConfig,
   resetWeddingConfig,
@@ -38,6 +39,29 @@ export default function App() {
 
   const autoScrollFrameRef = useRef<number | null>(null);
   const lastFrameTimeRef = useRef<number | null>(null);
+
+  // Fetch remote config JSON on load for visitors when a Remote Config URL is configured
+  useEffect(() => {
+    const remoteUrl = (config.remoteConfigUrl || DEFAULT_REMOTE_CONFIG_URL).trim();
+    if (!remoteUrl || isAdminLoggedIn) return;
+
+    let cancelled = false;
+    fetchRemoteWeddingConfig(remoteUrl)
+      .then((remoteConfig) => {
+        if (cancelled) return;
+        setConfig(remoteConfig);
+        saveWeddingConfig(remoteConfig);
+      })
+      .catch(() => {
+        // Silently fall back to localStorage / DEFAULT_WEDDING_CONFIG
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // Run once on initial page load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Sync theme on document root and sync document title
   useEffect(() => {

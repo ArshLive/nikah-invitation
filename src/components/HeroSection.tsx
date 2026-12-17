@@ -163,7 +163,7 @@ export function HeroSection({ config }: { config: WeddingConfig }) {
               }}
             >
               <div
-                className="relative w-full flex-1 min-h-[300px] sm:min-h-[380px] overflow-hidden border"
+                className="relative w-full flex-1 aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:min-h-[460px] overflow-hidden border"
                 style={{
                   borderColor: 'var(--border-hairline)',
                   borderTopLeftRadius: '248px',
@@ -173,10 +173,10 @@ export function HeroSection({ config }: { config: WeddingConfig }) {
                 }}
               >
                 <ResilientImage
-                  src={config.heroImageUrl}
-                  alt={`${config.groomName} and ${config.brideName} Nikah Pavilion`}
+                  src={config.heroImageUrl || '/src/assets/images/hero_couple_portrait.png'}
+                  alt={`${config.groomName} and ${config.brideName} couple portrait`}
                   fallbackTitle={`${config.groomName} & ${config.brideName}`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <p
