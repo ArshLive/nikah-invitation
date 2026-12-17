@@ -15,11 +15,12 @@
   "mainVenueName": "LAWN",
   "mainVenueLocation": "No E/201, Dr Lal PathLabs - Patient Service Centre, Ground Floor, 25 Foota Road, opposite Hanifa Masjid, Khadda Colony, Jaitpur, New Delhi, Delhi 110044",
   "mainVenueMapUrl": "https://maps.google.com/?q=Nhttps://maps.app.goo.gl/vqeUG8GFeznBMP1WA?g_st=awew+Delhi+Heritage+Courtyard",
-  "heroImageUrl": "/src/assets/images/hero_nikah_pavilion_1797494248073.jpg",
+  "heroImageUrl": "/src/assets/images/hero_couple_portrait.png",
   "audioUrl": "https://youtu.be/h1Fxjmg_KL4?si=P4JbPL-As_A1NWYl",
   "audioStartSeconds": 19,
   "audioTitle": "Nikah Background Song",
   "rsvpEnabled": false,
+  "remoteConfigUrl": "https://nikah-invitation-u77t.netlify.app/wedding-config.json",
   "boldFields": {
     "groomName": true,
     "brideName": true,
@@ -32,26 +33,34 @@
       "id": "evt-mehndi",
       "title": "Haldi & Mehndi",
       "date": "Monday, 14 March 2027",
-      "time": "6:30 PM Onwards",
+      "time": "8:00 PM Onwards",
       "venue": "Home",
       "address": "Amanjai jalalnager near gopal gas wali gali",
       "mapUrl": "https://www.google.com/maps/place/27%C2%B053'49.7%22N+79%C2%B054'15.3%22E/@27.8971329,79.9016838,17z/data=!3m1!4b1!4m4!3m3!8m2!3d27.8971329!4d79.9042587?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D",
       "dressCode": "Any Dress",
       "notes": "An evening of traditional henna artistry, warm kahwa, and joyful family gatherings.",
       "icon": "mehndi",
-      "customImageUrl": ""
+      "customImageUrl": "",
+      "boldFields": {
+        "title": true,
+        "date": true
+      }
     },
     {
       "id": "evt-walima",
       "title": "Mandha",
       "date": "Wednesday, 15 March 2027",
-      "time": "7:30 PM — Lunch",
+      "time": "8:00 PM — Lunch",
       "venue": "Home",
       "address": "Amanjai jalalnager near gopal gas wali gali",
       "mapUrl": "https://www.google.com/maps/place/27%C2%B053'49.7%22N+79%C2%B054'15.3%22E/@27.8971329,79.9016838,17z/data=!3m1!4b1!4m4!3m3!8m2!3d27.8971329!4d79.9042587?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D",
       "dressCode": "Any Dress",
       "notes": "Candlelit banquet celebrating the newlyweds with heartfelt duas and hospitality.",
-      "icon": "mehndi"
+      "icon": "mehndi",
+      "boldFields": {
+        "title": true,
+        "date": true
+      }
     },
     {
       "id": "evt-nikah",
@@ -63,19 +72,27 @@
       "mapUrl": "https://maps.google.com/?q=Nhttps://maps.app.goo.gl/vqeUG8GFeznBMP1WA?g_st=awew+Delhi+Heritage+Courtyard",
       "dressCode": "Any Dress",
       "notes": "Followed by traditional Nikah lunch and warm blessings with both families.",
-      "icon": "nikah"
+      "icon": "nikah",
+      "boldFields": {
+        "title": true,
+        "date": true
+      }
     },
     {
       "id": "evt-1797511801430",
-      "title": "New Gathering",
-      "date": "Tuesday, 16 March 2027",
-      "time": "7:00 PM Onwards",
-      "venue": "LAWN",
-      "address": "No E/201, Dr Lal PathLabs - Patient Service Centre, Ground Floor, 25 Foota Road, opposite Hanifa Masjid, Khadda Colony, Jaitpur, New Delhi, Delhi 110044",
-      "mapUrl": "https://maps.google.com/?q=Nhttps://maps.app.goo.gl/vqeUG8GFeznBMP1WA?g_st=awew+Delhi+Heritage+Courtyard",
+      "title": "Dawat-e-Walima",
+      "date": "Tuesday, 18 March 2027",
+      "time": "12:00 PM Onwards",
+      "venue": "Khan Marriage Lawn",
+      "address": "Amanjai jalalnager near gopal gas wali gali",
+      "mapUrl": "https://www.google.com/maps/place/27%C2%B053'49.7%22N+79%C2%B054'15.3%22E/@27.8971329,79.9016838,17z/data=!3m1!4b1!4m4!3m3!8m2!3d27.8971329!4d79.9042587?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D",
       "dressCode": "Traditional Festive Attire",
       "notes": "",
-      "icon": "lantern"
+      "icon": "lantern",
+      "boldFields": {
+        "title": true,
+        "date": true
+      }
     }
   ],
   "moments": [
@@ -106,5 +123,5 @@
   ],
   "closingTitle": "JazakAllahu Khayran",
   "closingBlessing": "Your presence, warm wishes, and sincere duas are the greatest gifts we could ask for as we begin this new chapter together. May Allah bless your homes with peace, joy, and barakah.",
-  "closingFamilySignoff": "With warmest regards, The Khan & Siddiqui Families"
+  "closingFamilySignoff": "With warmest regards, The Families of Shadab & Muskaan"
 }
